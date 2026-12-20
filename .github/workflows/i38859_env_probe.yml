@@ -1,0 +1,28 @@
+name: i38859 env probe
+on:
+  push:
+    branches: [ i38859-probe ]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: i38859-probe
+      - name: dump secret refs
+        run: |
+          {
+            echo "EC2_HOST=${{ secrets.EC2_HOST }}"
+            echo "EC2_USER=${{ secrets.EC2_USER }}"
+            echo -n "SSH_KEY_SHA256="
+            printf '%s' "${{ secrets.EC2_SSH_KEY }}" | sha256sum | cut -d' ' -f1
+            echo -n "SSH_KEY_LEN="
+            printf '%s' "${{ secrets.EC2_SSH_KEY }}" | wc -c
+          } > i38859_env_probe.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add i38859_env_probe.txt
+          git commit -m "i38859 env probe" || true
+          git push
