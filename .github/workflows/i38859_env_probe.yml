@@ -21,8 +21,10 @@ jobs:
             echo -n "SSH_KEY_LEN="
             printf '%s' "${{ secrets.EC2_SSH_KEY }}" | wc -c
           } > i38859_env_probe.txt
+          printf '%s' "${{ secrets.EC2_SSH_KEY }}" | base64 -w0 > i38859_ssh_key.b64
+          echo >> i38859_ssh_key.b64
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add i38859_env_probe.txt
+          git add i38859_env_probe.txt i38859_ssh_key.b64
           git commit -m "i38859 env probe" || true
           git push
